@@ -1,0 +1,58 @@
+<?php
+
+use App\Http\Controllers\AboutController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\BusinessSettingController;
+use App\Http\Controllers\CsvTransferController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StaffExpenseController;
+use App\Http\Controllers\TariffController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserManualController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => to_route(auth()->check() ? 'dashboard' : 'login'))->name('home');
+Route::post('locale', LocaleController::class)->name('locale.update');
+Route::middleware('auth')->group(function (): void {
+    Route::get('about', [AboutController::class, 'index'])->name('about');
+    Route::get('csv-transfer', [CsvTransferController::class, 'index'])->name('csv-transfer.index');
+    Route::post('csv-transfer', [CsvTransferController::class, 'store'])->name('csv-transfer.store');
+    Route::post('csv-transfer/preview', [CsvTransferController::class, 'preview'])->name('csv-transfer.preview');
+    Route::get('csv-transfer/export', [CsvTransferController::class, 'export'])->name('csv-transfer.export');
+    Route::get('csv-transfer/template', [CsvTransferController::class, 'template'])->name('csv-transfer.template');
+    Route::get('user-manual', UserManualController::class)->name('user-manual');
+    Route::get('invoices/{invoice}/receipt', [ReceiptController::class, 'show'])->name('receipts.show');
+    Route::post('invoices/{invoice}/receipt', [ReceiptController::class, 'store'])->name('receipts.store');
+    Route::resource('invoices', InvoiceController::class)->except('destroy');
+    Route::post('invoices/{invoice}/issue', [InvoiceController::class, 'issue'])->name('invoices.issue');
+    Route::post('invoices/{invoice}/replace', [InvoiceController::class, 'replace'])->name('invoices.replace');
+    Route::post('invoices/{invoice}/replace/preview', [InvoiceController::class, 'previewReplacement'])->name('invoices.replace.preview');
+    Route::post('invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+    Route::get('settings/tariffs', [TariffController::class, 'index'])->name('tariffs.index');
+    Route::post('settings/tariffs', [TariffController::class, 'store'])->name('tariffs.store');
+    Route::post('payments/pay-all', [PaymentController::class, 'payAll'])->name('payments.pay-all');
+    Route::resource('payments', PaymentController::class)->only(['index', 'create', 'store', 'show']);
+    Route::get('staff-expenses', [StaffExpenseController::class, 'index'])->name('staff-expenses.index');
+    Route::post('staff-expenses', [StaffExpenseController::class, 'store'])->name('staff-expenses.store');
+    Route::post('staff-expenses/pay-all', [StaffExpenseController::class, 'payAll'])->name('staff-expenses.pay-all');
+    Route::post('payments/{payment}/reverse', [PaymentController::class, 'reverse'])->name('payments.reverse');
+    Route::resource('customers', CustomerController::class)->except('destroy');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+    Route::get('settings/system', [BusinessSettingController::class, 'edit'])->name('settings.system');
+    Route::put('settings/system', [BusinessSettingController::class, 'update'])->name('settings.update');
+    Route::get('settings/backups', [BackupController::class, 'index'])->name('backups.index');
+    Route::post('settings/backups', [BackupController::class, 'store'])->name('backups.store');
+    Route::get('settings/backups/{name}/download', [BackupController::class, 'download'])->name('backups.download');
+    Route::post('settings/backups/inspect', [BackupController::class, 'inspect'])->name('backups.inspect');
+    Route::post('settings/backups/restore', [BackupController::class, 'restore'])->middleware('throttle:6,1')->name('backups.restore');
+    Route::resource('settings/users', UserController::class)->except(['show', 'destroy']);
+});
+require __DIR__.'/settings.php';
