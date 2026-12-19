@@ -33,10 +33,9 @@ Use Composer 2, PHP 8.4.1 or later with the standard Laravel extensions plus PDO
 git clone https://github.com/anis-alkhatib-lab/power-billing-web.git
 cd power-billing-web
 composer setup
-php artisan key:generate
 ```
 
-`composer setup` installs dependencies, creates `.env` and the local SQLite file if needed, runs migrations, and builds assets. Generate the application key once per workspace and retain it for backups and restores.
+`composer setup` installs dependencies, creates `.env` and the local SQLite file if needed, generates an application key for a new workspace, runs migrations, and builds assets. Keep the application key with your workspace configuration for backups and restores.
 
 ### Try the demo
 

@@ -32,9 +32,7 @@ jobs:
           node-version: '22.18'
 
       - name: Setup Application
-        run: |
-          composer setup
-          php artisan key:generate
+        run: composer setup
 
       - name: Run CI Checks
         run: composer ci:check

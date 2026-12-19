@@ -5,6 +5,10 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
+Artisan::command('billing:ensure-key', function (): int {
+    return filled(config('app.key')) ? 0 : $this->call('key:generate');
+})->purpose('Generate an application key for a new workspace');
+
 Artisan::command('billing:create-owner', function (InitializeOwner $initialize): int {
     if (config('billing.demo')) {
         $this->error('Owner initialization is disabled in demo mode.');
